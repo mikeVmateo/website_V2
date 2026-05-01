@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mike Mateo</title>
+    <meta name="description" content="Digital aesthetics - Experimental sound design.">
+    
+    <meta property="og:title" content="Mike Mateo | Visual Sound Design">
+    <meta property="og:description" content="Flux visuel et audio par Mike Mateo. Visuals and audio by Mike Mateo">
+    <meta property="og:url" content="https://mikemateo.com">
+    <meta property="og:image" content="https://mikemateo.com/logo.png">
+    <meta property="og:type" content="website">
+
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1 style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;">
+        Mike Mateo - Visual Sound Design
+    </h1>
+
+    <div class="scrolling-background"></div>
+
+    <div id="overlay">
+        <button id="play-button">PLAY</button>
+    </div>
+
+    <div id="custom-player">
+        <button id="toggle-play" onclick="togglePlay()">PAUSE</button>
+        <button onclick="skip(10)">+10s</button>
+        <div id="progress-container" onclick="seek(event)">
+            <div id="progress-bar"></div>
+        </div>
+    </div>
+
+    <img src="logo.png" alt="Logo" class="bottom-logo">
+
+    <audio id="bg-audio" loop>
+        <source src="audio_archive.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const audio = document.getElementById('bg-audio');
+        const overlay = document.getElementById('overlay');
+        const playBtn = document.getElementById('play-button');
+        const toggleBtn = document.getElementById('toggle-play');
+        const progressBar = document.getElementById('progress-bar');
+
+        // Lancement initial
+        playBtn.addEventListener('click', () => {
+            audio.play();
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.style.display = 'none', 500);
+            document.getElementById('custom-player').style.display = 'flex';
+        });
+
+        // Play / Pause
+        function togglePlay() {
+            if (audio.paused) {
+                audio.play();
+                toggleBtn.innerText = "PAUSE";
+            } else {
+                audio.pause();
+                toggleBtn.innerText = "PLAY";
+            }
+        }
+
+        // Avancer / Reculer
+        function skip(time) {
+            audio.currentTime += time;
+        }
+
+        // Barre de progression
+        audio.addEventListener('timeupdate', () => {
+            const percentage = (audio.currentTime / audio.duration) * 100;
+            progressBar.style.width = percentage + '%';
+        });
+
+        function seek(event) {
+            const container = document.getElementById('progress-container');
+            const rect = container.getBoundingClientRect();
+            const pos = (event.clientX - rect.left) / container.offsetWidth;
+            audio.currentTime = pos * audio.duration;
+        }
+        // --- GESTION DU MENU MOBILE ---
+        const mobileToggle = document.getElementById('mobile-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+
+        // Ouvre ou ferme la barre au clic sur le logo
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
+        });
+
+        // Ferme la barre automatiquement si on clique sur le scan 3D (le reste de l'écran)
+        mainContent.addEventListener('click', () => {
+            if (sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>
